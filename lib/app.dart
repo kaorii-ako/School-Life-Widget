@@ -14,14 +14,14 @@ import 'panels/misc_panel.dart';
 import 'screens/settings_screen.dart';
 import 'widgets/draggable_panel.dart';
 
-class SchoolLifeWidgetApp extends StatelessWidget {
-  const SchoolLifeWidgetApp({super.key});
+class IrisOverlayApp extends StatelessWidget {
+  const IrisOverlayApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'School Life Widget',
+      title: 'Iris Overlay',
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: Colors.transparent,
         colorScheme: ColorScheme.dark(

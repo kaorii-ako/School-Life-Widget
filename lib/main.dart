@@ -34,5 +34,5 @@ void main() async {
     },
   );
 
-  runApp(const ProviderScope(child: SchoolLifeWidgetApp()));
+  runApp(const ProviderScope(child: IrisOverlayApp()));
 }

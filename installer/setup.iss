@@ -1,12 +1,12 @@
-; School Life Widget — Inno Setup Installer Script
+; Iris Overlay — Inno Setup Installer Script
 ; Build: flutter build windows --release
 ; Then compile this script with Inno Setup Compiler
 
-#define MyAppName "School Life Widget"
+#define MyAppName "Iris Overlay"
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "kaorii-ako"
 #define MyAppURL "https://github.com/kaorii-ako/School-Life-Widget"
-#define MyAppExeName "school_life_widget.exe"
+#define MyAppExeName "iris_overlay.exe"
 #define BuildDir "..\build\windows\x64\runner\Release"
 
 [Setup]
@@ -21,7 +21,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=output
-OutputBaseFilename=SchoolLifeWidget-Setup-v{#MyAppVersion}
+OutputBaseFilename=IrisOverlay-Setup-v{#MyAppVersion}
 SetupIconFile=..\assets\app_icon.ico
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -64,7 +64,7 @@ Filename: "taskkill"; Parameters: "/f /im {#MyAppExeName}"; Flags: runhidden
 procedure InitializeWizard;
 begin
   WizardForm.WelcomeLabel2.Caption :=
-    'School Life Widget puts your Google Classroom assignments, ' +
+    'Iris Overlay puts your Google Classroom assignments, ' +
     'Calendar events, and GitHub notifications right on your desktop ' +
     'in a beautiful Liquid Glass overlay.' + #13#10 + #13#10 +
     'Click Next to continue.';

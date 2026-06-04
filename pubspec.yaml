@@ -1,5 +1,5 @@
-name: school_life_widget
-description: "School Life Widget — Liquid Glass desktop overlay"
+name: iris_overlay
+description: "Iris Overlay — Liquid Glass desktop widget for students"
 publish_to: 'none'
 
 version: 1.0.0+1
