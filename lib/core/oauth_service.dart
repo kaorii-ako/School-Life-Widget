@@ -1,13 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'token_store.dart';
 
-// User must create a Google Cloud project and add credentials here.
-// OAuth type: Desktop app. Add http://localhost as authorized redirect URI.
-const _clientId = 'YOUR_GOOGLE_CLIENT_ID';
-const _clientSecret = 'YOUR_GOOGLE_CLIENT_SECRET';
+// Credentials loaded from assets/credentials.json (gitignored).
+// Copy assets/credentials.template.json → assets/credentials.json and fill in your values.
 const _redirectPort = 8765;
 const _redirectUri = 'http://localhost:$_redirectPort/oauth/callback';
 
@@ -20,10 +20,22 @@ const _scopes = [
 
 class OAuthService {
   static final _dio = Dio();
+  static String? _clientId;
+  static String? _clientSecret;
+
+  static Future<void> _loadCredentials() async {
+    if (_clientId != null) return;
+    final json = await rootBundle.loadString('assets/credentials.json');
+    final data = jsonDecode(json) as Map<String, dynamic>;
+    _clientId = data['google_client_id'] as String;
+    _clientSecret = data['google_client_secret'] as String;
+  }
 
   static Future<bool> connectGoogle() async {
+    await _loadCredentials();
+
     final authUrl = Uri.https('accounts.google.com', '/o/oauth2/v2/auth', {
-      'client_id': _clientId,
+      'client_id': _clientId!,
       'redirect_uri': _redirectUri,
       'response_type': 'code',
       'scope': _scopes.join(' '),
@@ -75,6 +87,7 @@ class OAuthService {
   }
 
   static Future<String?> _refreshAccessToken() async {
+    await _loadCredentials();
     final refreshToken = await TokenStore.getGoogleRefreshToken();
     if (refreshToken == null) return null;
 
@@ -122,7 +135,7 @@ class OAuthService {
           ..headers.contentType = ContentType.html
           ..write(
             '<html><body style="font-family:sans-serif;text-align:center;padding:40px">'
-            '<h2>Connected!</h2><p>You can close this tab.</p></body></html>',
+            '<h2>Connected! ✓</h2><p>You can close this tab.</p></body></html>',
           );
         await req.response.close();
         if (!completer.isCompleted) completer.complete(code);
