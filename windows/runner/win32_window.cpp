@@ -134,8 +134,9 @@ bool Win32Window::Create(const std::wstring& title,
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
 
-  HWND window = CreateWindow(
-      window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
+  HWND window = CreateWindowEx(
+      WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+      window_class, title.c_str(), WS_POPUP,
       Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
       Scale(size.width, scale_factor), Scale(size.height, scale_factor),
       nullptr, nullptr, GetModuleHandle(nullptr), this);
@@ -179,6 +180,21 @@ Win32Window::MessageHandler(HWND hwnd,
                             WPARAM const wparam,
                             LPARAM const lparam) noexcept {
   switch (message) {
+    case WM_SYSCOMMAND:
+      // Block minimize and maximize — prevents Win+D from hiding the overlay.
+      if ((wparam & 0xFFF0) == SC_MINIMIZE ||
+          (wparam & 0xFFF0) == SC_MAXIMIZE) {
+        return 0;
+      }
+      break;
+
+    case WM_WINDOWPOSCHANGING: {
+      // Prevent the window from being hidden (e.g. by Win+D).
+      auto* pos = reinterpret_cast<WINDOWPOS*>(lparam);
+      pos->flags &= ~SWP_HIDEWINDOW;
+      break;
+    }
+
     case WM_DESTROY:
       window_handle_ = nullptr;
       Destroy();
