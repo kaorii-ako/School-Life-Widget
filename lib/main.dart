@@ -25,12 +25,13 @@ void main() async {
     () async {
       await Window.setEffect(
         effect: WindowEffect.acrylic,
-        color: const Color(0x00000000),
+        color: const Color(0x18000000),
       );
-      await windowManager.setAlwaysOnBottom(true);
       await windowManager.setAsFrameless();
+      await windowManager.setPosition(Offset.zero);
       await windowManager.setIgnoreMouseEvents(false);
       await windowManager.show();
+      await windowManager.focus();
     },
   );
 

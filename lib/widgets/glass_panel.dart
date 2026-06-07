@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
@@ -27,24 +28,20 @@ class GlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: tint,
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: Border(
-              top: BorderSide(color: Colors.white.withValues(alpha: 0.28), width: 1),
-              left: BorderSide(color: Colors.white.withValues(alpha: 0.16), width: 1),
-              right: BorderSide(color: Colors.white.withValues(alpha: 0.08), width: 1),
-              bottom: BorderSide(color: Colors.white.withValues(alpha: 0.04), width: 1),
+    return CustomPaint(
+      painter: _GradientBorderPainter(borderRadius: borderRadius),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: Container(
+            width: width,
+            height: height,
+            decoration: BoxDecoration(
+              color: tint,
+              borderRadius: BorderRadius.circular(borderRadius),
             ),
-          ),
-          child: Stack(
+            child: Stack(
             children: [
               _SpecularHighlight(borderRadius: borderRadius),
               Padding(
@@ -64,10 +61,41 @@ class GlassPanel extends StatelessWidget {
               ),
             ],
           ),
+          ),
         ),
       ),
     );
   }
+}
+
+class _GradientBorderPainter extends CustomPainter {
+  final double borderRadius;
+  _GradientBorderPainter({required this.borderRadius});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(borderRadius));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..shader = SweepGradient(
+        startAngle: -pi / 2,
+        endAngle: 3 * pi / 2,
+        colors: [
+          Colors.white.withValues(alpha: 0.28),
+          Colors.white.withValues(alpha: 0.08),
+          Colors.white.withValues(alpha: 0.04),
+          Colors.white.withValues(alpha: 0.16),
+          Colors.white.withValues(alpha: 0.28),
+        ],
+        stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(_GradientBorderPainter old) => old.borderRadius != borderRadius;
 }
 
 class _SpecularHighlight extends StatelessWidget {
